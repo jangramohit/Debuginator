@@ -120,7 +120,7 @@ curl -H "Authorization: Bearer demo-api-key" "http://localhost:8080/logs?limit=1
 curl -H "Authorization: Bearer demo-api-key" "http://localhost:8080/logs?level=error&q=payment"
 ```
 
-Set `BUGBUSTER_LOG_RETENTION_DAYS` on the backend (default 7) to control how long logs are kept.
+Set `BUGBUSTER_LOG_RETENTION_DAYS` on the backend (default 1) to control how long logs are kept.
 
 ## Next
 
