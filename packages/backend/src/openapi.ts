@@ -954,6 +954,62 @@ export function buildOpenApiDocument(): Record<string, unknown> {
           },
         },
       },
+      "/internal/logs/archive": Object.fromEntries(
+        (["get", "post"] as const).map((method) => [
+          method,
+          {
+            tags: ["Internal"],
+            operationId: method === "get" ? "archiveLogs" : "archiveLogsPost",
+            summary: "Archive expired log lines to S3",
+            description:
+              "Uploads every organization's log lines that are past its retention to S3, one " +
+              "gzipped NDJSON object per organization and UTC hour, and deletes them from MongoDB " +
+              "once the upload has completed. Stops starting new hours after about 200 seconds; " +
+              "`done: false` means lines are left for the next call. For a scheduler, like " +
+              "`/internal/alerts/run`. Off (404) unless `BUGBUSTER_CRON_SECRET` or `CRON_SECRET` " +
+              "is set; does nothing (`configured: false`) unless `BUGBUSTER_LOG_ARCHIVE_S3_BUCKET` " +
+              "is set.",
+            security: [{ cronSecret: [] }],
+            responses: {
+              "200": json(
+                {
+                  type: "object",
+                  required: ["configured", "orgs", "hours", "lines", "errors", "done"],
+                  properties: {
+                    configured: {
+                      type: "boolean",
+                      description: "False when this backend has no S3 archive; nothing was done.",
+                    },
+                    orgs: {
+                      type: "integer",
+                      description: "Organizations that had lines archived.",
+                    },
+                    hours: { type: "integer", description: "Hours of lines archived." },
+                    lines: { type: "integer", description: "Lines archived and deleted." },
+                    errors: {
+                      type: "array",
+                      description: "Organizations whose archive failed; their lines are kept.",
+                      items: {
+                        type: "object",
+                        required: ["orgId", "message"],
+                        properties: { orgId: { type: "string" }, message: { type: "string" } },
+                      },
+                    },
+                    done: {
+                      type: "boolean",
+                      description:
+                        "False when the call ran out of time with lines still to archive.",
+                    },
+                  },
+                },
+                "What was archived.",
+              ),
+              "401": errorResponse("Missing or wrong cron secret.", "invalid cron secret"),
+              "404": errorResponse("No cron secret is configured.", "not found"),
+            },
+          },
+        ]),
+      ),
       "/admin": {
         get: {
           tags: ["Admin"],
