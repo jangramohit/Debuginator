@@ -1861,6 +1861,19 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "More than 10 calls in a minute from this address. Wait for the minute to pass.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Too Many Requests"
+                }
+              }
+            }
           }
         }
       },
@@ -1937,6 +1950,19 @@
                 },
                 "example": {
                   "error": "not found"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "More than 10 calls in a minute from this address. Wait for the minute to pass.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Too Many Requests"
                 }
               }
             }
@@ -2042,6 +2068,19 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "More than 10 calls in a minute from this address. Wait for the minute to pass.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Too Many Requests"
+                }
+              }
+            }
           }
         }
       },
@@ -2139,6 +2178,19 @@
                 },
                 "example": {
                   "error": "not found"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "More than 10 calls in a minute from this address. Wait for the minute to pass.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Too Many Requests"
                 }
               }
             }

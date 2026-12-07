@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { zstdDecompressSync } from "node:zlib";
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from "fastify";
+import rateLimit from "@fastify/rate-limit";
 import {
   MAX_ALERT_RECIPIENTS,
   OrgAlertsSchema,
@@ -215,6 +216,9 @@ export interface RouteOptions {
  * function limit, with room to finish the hour in progress; what is left waits for the next call.
  */
 const ARCHIVE_ROUTE_BUDGET_MS = 200_000;
+
+/** Calls per minute, per client address, to the scheduler routes (alerts and archive). */
+const CRON_ROUTE_MAX_PER_MINUTE = 10;
 
 export function registerRoutes(
   app: FastifyInstance,
@@ -973,8 +977,6 @@ export function registerRoutes(
     }
     await reply.send({ configured: true, ...(await notifier.runAll()) });
   };
-  app.get("/internal/alerts/run", runAlerts);
-  app.post("/internal/alerts/run", runAlerts);
 
   // ---- Log archive: the scheduler's entry point -------------------------------------------------
 
@@ -994,8 +996,18 @@ export function registerRoutes(
     }
     await reply.send({ configured: true, ...result });
   };
-  app.get("/internal/logs/archive", runArchive);
-  app.post("/internal/logs/archive", runArchive);
+
+  // The scheduler routes, rate-limited: a scheduler calls them a few times a day, and each call can
+  // run for minutes (an archive run reads, uploads and deletes for up to ARCHIVE_ROUTE_BUDGET_MS),
+  // so a caller repeating them — with the secret, or guessing at it — is held off instead of
+  // stacking runs. Scoped to these routes only; ingest and the Query API are not limited here.
+  app.register(async (scheduled) => {
+    await scheduled.register(rateLimit, { max: CRON_ROUTE_MAX_PER_MINUTE, timeWindow: "1 minute" });
+    scheduled.get("/internal/alerts/run", runAlerts);
+    scheduled.post("/internal/alerts/run", runAlerts);
+    scheduled.get("/internal/logs/archive", runArchive);
+    scheduled.post("/internal/logs/archive", runArchive);
+  });
 
   return { notifier, archiver };
 }

@@ -254,4 +254,12 @@ describe("/internal/logs/archive", () => {
     expect(res.json().lines).toBeGreaterThanOrEqual(2);
     expect(await remaining(org.dbName)).toEqual(["fresh-0"]);
   });
+
+  // Last in the file: it uses up this minute's allowance for the test client's address.
+  it("is rate-limited, so runs cannot be stacked by repeating the call", async () => {
+    const statuses: number[] = [];
+    for (let i = 0; i < 12; i++) statuses.push((await call(CRON)).statusCode);
+    expect(statuses).toContain(429);
+    expect(statuses.filter((s) => s === 200).length).toBeLessThanOrEqual(10);
+  });
 });

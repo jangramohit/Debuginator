@@ -918,6 +918,10 @@ export function buildOpenApiDocument(): Record<string, unknown> {
             ),
             "401": errorResponse("Missing or wrong cron secret.", "invalid cron secret"),
             "404": errorResponse("No cron secret is configured.", "not found"),
+            "429": errorResponse(
+              "More than 10 calls in a minute from this address. Wait for the minute to pass.",
+              "Too Many Requests",
+            ),
           },
         },
         post: {
@@ -951,6 +955,10 @@ export function buildOpenApiDocument(): Record<string, unknown> {
             ),
             "401": errorResponse("Missing or wrong cron secret.", "invalid cron secret"),
             "404": errorResponse("No cron secret is configured.", "not found"),
+            "429": errorResponse(
+              "More than 10 calls in a minute from this address. Wait for the minute to pass.",
+              "Too Many Requests",
+            ),
           },
         },
       },
@@ -1006,6 +1014,10 @@ export function buildOpenApiDocument(): Record<string, unknown> {
               ),
               "401": errorResponse("Missing or wrong cron secret.", "invalid cron secret"),
               "404": errorResponse("No cron secret is configured.", "not found"),
+              "429": errorResponse(
+                "More than 10 calls in a minute from this address. Wait for the minute to pass.",
+                "Too Many Requests",
+              ),
             },
           },
         ]),
